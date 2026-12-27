@@ -1,0 +1,60 @@
+.top {
+  height: 82px;
+  gap: 27px;
+}
+.logo {
+  font-size: 24px;
+  letter-spacing: 1px;
+  font-weight: 800;
+  margin-right: 21px;
+}
+.logo img {
+  width: 38px;
+}
+nav {
+  gap: clamp(18px, 2.4vw, 44px);
+  color: #b5b9c2;
+  font-size: 16px;
+}
+nav button {
+  position: relative;
+  line-height: 42px;
+}
+nav .on:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 17px;
+  height: 3px;
+  border-radius: 9px;
+  background: var(--green);
+}
+form {
+  margin-left: auto;
+  background: #1b1e24;
+  border-radius: 22px;
+  gap: 10px;
+  padding: 0 16px;
+  height: 39px;
+  width: clamp(160px, 19vw, 316px);
+  color: #9ca1aa;
+}
+form:focus-within {
+  outline: 1px solid #42e6b18c;
+}
+input {
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  color: white;
+}
+form svg,
+.actions svg {
+  width: 18px;
+}
+.top > button:not(.logo) {
+  color: #c8ced7;
+}
+.top > button:is(:hover, .on) {
+  color: var(--green);
+}

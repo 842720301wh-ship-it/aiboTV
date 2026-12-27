@@ -1,0 +1,69 @@
+* {
+  box-sizing: border-box;
+}
+html.dark {
+  --el-color-primary: #42e6b1;
+  --el-bg-color: #151a1c;
+  --el-bg-color-overlay: #151a1c;
+  --green: #42e6b1;
+  color: #f8f9fb;
+  font:
+    15px 'Microsoft YaHei',
+    'PingFang SC',
+    sans-serif;
+  color-scheme: dark;
+}
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  min-width: 0;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button,
+.actions,
+.top,
+nav,
+form,
+.meta,
+.controls,
+.heading,
+.tabs,
+.bottom-nav {
+  display: flex;
+  align-items: center;
+}
+button {
+  gap: 7px;
+  justify-content: center;
+  transition: 0.2s;
+}
+button:hover,
+.on {
+  color: var(--green);
+}
+svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.8;
+  flex: none;
+}
+.wrap {
+  width: 91%;
+  max-width: 1500px;
+  margin: auto;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+a {
+  color: var(--green);
+}

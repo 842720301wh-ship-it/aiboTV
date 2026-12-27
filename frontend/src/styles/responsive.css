@@ -1,0 +1,366 @@
+@media (max-width: 1050px) {
+  .top {
+    gap: 18px;
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+  .logo {
+    margin: 0;
+    font-size: 21px;
+  }
+  .theater {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  aside {
+    min-width: 0;
+  }
+  .episodes {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+  .wrap {
+    width: min(
+      92%,
+      calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px)
+    );
+  }
+  .theater aside .tabs {
+    margin-bottom: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .top {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 14px 0;
+    gap: 8px 18px;
+  }
+  .top .desk,
+  .top > button:last-child {
+    display: none;
+  }
+  form {
+    width: 48%;
+    height: 35px;
+  }
+  nav {
+    width: 100%;
+    order: 3;
+    justify-content: space-between;
+    font-size: 15px;
+  }
+  .hero {
+    align-items: end;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+    background: #111419f5;
+    justify-content: space-around;
+    z-index: 5;
+    border-top: 1px solid #ffffff0c;
+  }
+  .bottom-nav button {
+    flex-direction: column;
+    font-size: 11px;
+    gap: 4px;
+    color: #abb1bc;
+    width: 22%;
+  }
+  .bottom-nav .on {
+    color: var(--green);
+  }
+  main {
+    padding-bottom: 66px;
+  }
+  .controls button:not(.dot) {
+    display: none;
+  }
+  .controls {
+    right: 16px;
+    bottom: 19px;
+  }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .copy {
+    padding: 4%;
+  }
+  .copy p {
+    display: none;
+  }
+  .hero {
+    height: clamp(260px, 40vw, 330px);
+  }
+  .copy h1 {
+    font-size: 36px;
+  }
+  .actions {
+    margin-top: 12px;
+  }
+  strong {
+    font-size: 15px;
+  }
+  small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .hero {
+    height: clamp(265px, 71vw, 335px);
+    border-radius: 14px;
+  }
+  .hero:after {
+    background: linear-gradient(0deg, #070e19ed, transparent 90%);
+  }
+  .copy {
+    padding: 20px;
+  }
+  h1 {
+    font-size: 32px;
+    margin: 5px 0;
+  }
+  .meta {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .copy p {
+    display: none;
+  }
+  .actions {
+    gap: 9px;
+    margin-top: 12px;
+  }
+  .actions button {
+    height: 34px;
+    font-size: 13px;
+    padding: 0 13px;
+    gap: 4px;
+    min-height: 38px;
+  }
+  .actions svg {
+    width: 15px;
+  }
+  .group {
+    margin: 24px 0;
+  }
+  h2 {
+    font-size: 19px;
+  }
+  .heading {
+    margin-bottom: 14px;
+  }
+  .heading button {
+    font-size: 13px;
+    gap: 2px;
+  }
+  .grid {
+    gap: 18px 10px;
+  }
+  .poster {
+    border-radius: 8px;
+  }
+  .poster span {
+    font-size: 11px;
+    padding: 25px 6px 6px;
+  }
+  strong {
+    font-size: 14px;
+    margin: 8px 0 3px;
+  }
+  small {
+    font-size: 11px;
+  }
+  .episodes {
+    grid-template-columns: repeat(auto-fill, minmax(71px, 1fr));
+    max-height: none;
+  }
+  .top {
+    gap: 8px 10px;
+  }
+  .top form {
+    flex: 1;
+    max-width: 55%;
+    min-width: 0;
+    padding: 0 12px;
+  }
+  nav {
+    gap: 6px;
+  }
+  nav button {
+    min-height: 44px;
+  }
+  .controls {
+    bottom: 21px;
+  }
+  .player .heading {
+    gap: 8px;
+  }
+  .player .heading button {
+    min-height: 36px;
+  }
+  .player .tabs {
+    justify-content: space-between;
+  }
+  .player .tabs button {
+    min-width: 44px;
+  }
+  .theater {
+    gap: 17px;
+  }
+  main {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 420px) {
+  .heading .tabs {
+    gap: 9px;
+  }
+  .heading .tabs button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .logo {
+    font-size: 18px;
+    gap: 3px;
+  }
+  .logo img {
+    width: 31px;
+  }
+  .copy {
+    padding: 14px;
+  }
+  .copy h1 {
+    font-size: 27px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .controls {
+    bottom: 15px;
+  }
+  .actions button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .heading {
+    gap: 6px;
+  }
+  .heading .tabs {
+    gap: 7px;
+  }
+  .grid {
+    gap: 15px 8px;
+  }
+  nav {
+    font-size: 14px;
+  }
+  .player .tabs {
+    gap: 4px;
+  }
+  .top form {
+    max-width: 56%;
+  }
+  .poster span {
+    padding-right: 4px;
+  }
+  .group h2 {
+    font-size: 17px;
+  }
+}
+@media (max-width: 360px) {
+  .controls {
+    right: 6px;
+  }
+  .dot {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 310px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .controls {
+    bottom: auto;
+    top: 6px;
+  }
+  nav {
+    font-size: 13px;
+  }
+  .top form {
+    padding: 0 7px;
+    gap: 4px;
+  }
+  .group .heading {
+    flex-wrap: wrap;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 540px) {
+  .top {
+    padding: 6px 0;
+    gap: 0 14px;
+  }
+  .hero {
+    height: clamp(192px, 55vh, 280px);
+    min-height: 0;
+  }
+  .copy {
+    padding: 20px;
+  }
+  .copy h1 {
+    font-size: 30px;
+  }
+  .copy p {
+    display: none;
+  }
+  .actions {
+    margin-top: 8px;
+  }
+  .actions button {
+    height: 38px;
+  }
+  .bottom-nav {
+    padding: 5px 0 calc(5px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav button {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 34px;
+  }
+  .player {
+    padding-top: 6px;
+  }
+  .player .heading {
+    margin-bottom: 6px;
+  }
+  .theater {
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 29%);
+    gap: 14px;
+  }
+  .episodes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 60vh;
+  }
+  .player .tabs {
+    font-size: 12px;
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .player .tabs button {
+    min-width: 0;
+  }
+  .player video {
+    max-height: 70vh;
+  }
+  .player h2 {
+    font-size: 17px;
+  }
+}

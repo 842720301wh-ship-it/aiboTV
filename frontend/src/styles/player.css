@@ -1,0 +1,76 @@
+.player {
+  position: fixed;
+  inset: 0;
+  background: #0c0e12;
+  z-index: 30;
+  overflow: auto;
+  padding: 24px 0;
+}
+.theater {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 26px;
+}
+video {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: black;
+  border-radius: 13px;
+  max-height: 74vh;
+  margin-bottom: 16px;
+}
+.tabs {
+  gap: 17px;
+  white-space: nowrap;
+}
+aside .tabs {
+  margin: 0 0 22px;
+}
+.episodes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  max-height: 72vh;
+  overflow: auto;
+}
+.episodes button,
+select {
+  background: #202329;
+  border-radius: 7px;
+  font-size: 14px;
+  padding: 9px;
+}
+.episodes .on {
+  background: #174038;
+}
+.retry {
+  color: var(--green);
+  margin: 0 auto 20px;
+}
+select {
+  margin-left: auto;
+}
+details p {
+  margin: 14px 0;
+}
+.player {
+  padding-top: calc(16px + env(safe-area-inset-top));
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+}
+.player .tabs {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.player .tabs button,
+.episodes button {
+  min-height: 40px;
+}
+.episodes button {
+  overflow-wrap: anywhere;
+}
+.theater select {
+  flex: none;
+}
+.player details {
+  overflow-wrap: anywhere;
+}

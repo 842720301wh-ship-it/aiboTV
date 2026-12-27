@@ -1,0 +1,36 @@
+.entry {
+  height: 52px;
+}
+h4 {
+  font-size: 14px;
+  color: #bfc9cf;
+  border-top: 1px solid #293134;
+  padding-top: 24px;
+  font-weight: 400;
+  margin: 18px 0 12px;
+}
+.entry {
+  justify-content: start;
+  gap: 14px;
+  width: 100%;
+}
+.entry svg {
+  color: #b7c6cb;
+  width: 19px;
+}
+.entry svg:last-child {
+  margin-left: auto;
+  width: 15px;
+}
+.el-drawer p {
+  font-size: 14px;
+  margin-left: 32px;
+}
+.el-drawer__body {
+  overscroll-behavior: contain;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important;
+}
+.el-drawer__body,
+.theater > * {
+  min-width: 0;
+}

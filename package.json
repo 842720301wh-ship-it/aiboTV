@@ -1,0 +1,32 @@
+{
+  "name": "kanjuba",
+  "private": true,
+  "version": "1.0.1",
+  "androidVersionCode": 2,
+  "type": "module",
+  "scripts": {
+    "dev": "vite frontend",
+    "dev:api": "go run ./backend/cmd/kanjuba --server",
+    "build": "node scripts/licenses.mjs && vite build frontend",
+    "test": "go test ./backend/... && node --test tests/unit/*.test.mjs",
+    "test:ui": "node tests/responsive.mjs",
+    "test:pair": "node tests/test-pair.mjs",
+    "build:windows": "pwsh -NoProfile -File scripts/build.ps1 -Target Windows",
+    "build:android": "pwsh -NoProfile -File scripts/build.ps1 -Target Android",
+    "build:all": "pwsh -NoProfile -File scripts/build.ps1 -Target All",
+    "test:updates": "node tests/updates.mjs",
+    "pack:source": "pwsh -NoProfile -File scripts/source.ps1",
+    "icons": "node scripts/icons.mjs"
+  },
+  "dependencies": {
+    "vue": "3.5.45",
+    "element-plus": "2.14.8",
+    "lucide-vue-next": "0.468.0",
+    "hls.js": "1.6.13"
+  },
+  "devDependencies": {
+    "vite": "6.4.1",
+    "@vitejs/plugin-vue": "5.2.4",
+    "playwright-core": "1.58.2"
+  }
+}

@@ -1,0 +1,105 @@
+.el-drawer__body {
+  padding-top: 4px !important;
+}
+.el-drawer .about p {
+  margin: 8px 0 16px;
+  color: #acb8bd;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.about h3 {
+  font-size: 17px;
+  margin: 22px 0 4px;
+}
+.about a {
+  text-decoration: none;
+}
+.about .notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.about .center {
+  text-align: center;
+}
+.about .mark {
+  width: 64px;
+  margin-top: 24px;
+}
+.about .qr {
+  width: min(100%, 246px);
+  aspect-ratio: 1;
+  position: relative;
+  background: white;
+  overflow: hidden;
+  margin: 22px auto 16px;
+  border-radius: 13px;
+}
+.qr img {
+  width: 100%;
+  display: block;
+}
+.qr.contact img {
+  position: absolute;
+  width: 136%;
+  left: -18%;
+  top: -75.4%;
+}
+.about .cta,
+.about .link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 12px;
+  padding: 13px 9px;
+  margin: 13px 0;
+  font-size: 14px;
+}
+.about .cta {
+  background: var(--green);
+  color: #0b231e;
+  font-weight: 600;
+}
+.about .link,
+.about .note {
+  background: #ffffff0a;
+  color: #eef5f4;
+}
+.about .note {
+  padding: 16px;
+  border-radius: 12px;
+  margin-top: 16px;
+}
+.about svg {
+  width: 17px;
+  height: 17px;
+}
+.about input {
+  display: block;
+  background: #0b1114;
+  border: 1px solid #ffffff21;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.about input:focus {
+  border-color: var(--green);
+}
+.about button:disabled {
+  opacity: 0.55;
+}
+.about .spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.about .qr {
+  max-width: min(246px, 52vh);
+}
+.about input {
+  font-size: 16px;
+}
