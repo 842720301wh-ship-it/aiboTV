@@ -20,7 +20,7 @@ Set-Content work/AndroidManifest.xml -Value $manifest -Encoding utf8NoBOM
 function Build-NativeLibrary($Arch, $ABI, $Compiler) {
     $env:GOARCH = $Arch
     $env:CC = "$ndk/toolchains/llvm/prebuilt/windows-x86_64/bin/$Compiler-clang.cmd"
-    go build -tags embedded -buildmode=c-shared -ldflags '-s -w' -o "work/apk/lib/$ABI/libkanju.so" ./backend/cmd/kanjuba
+    go build -tags embedded -buildmode=c-shared -ldflags "-s -w -X kanjuba/backend/internal/updates.Version=$($metadata.version)" -o "work/apk/lib/$ABI/libkanju.so" ./backend/cmd/kanjuba
 }
 
 function Publish-AndroidPackage($Name, $Library) {

@@ -39,6 +39,8 @@ Windows 浏览器 / Android WebView
 | --- | --- |
 | GET /api/catalog | 按 src 选择片源，wd 搜索，t 筛选分类，pg 翻页，ids 获取详情 |
 | GET /api/updates | 检查正式版。refresh=1 请求刷新 |
+| POST /api/updates/install | 按已检查的 tag 和附件名下载，逐行返回 JSON 进度。只接受同源应用请求 |
+| GET /api/version | Windows 重启后核对正在运行的版本 |
 | POST /api/pair | 设备配对、同步和解除。仅接受指定本机 Host 和自定义请求头 |
 | GET /api/alive | 桌面页面心跳 |
 

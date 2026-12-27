@@ -13,11 +13,19 @@ try {
     npm.cmd run build
     npm.cmd test
     if ($Target -ne 'Android') {
-        go build -tags embedded -ldflags '-s -w -H windowsgui' -o release/看剧吧.exe ./backend/cmd/kanjuba
+        $version=(Get-Content package.json -Raw|ConvertFrom-Json).version
+        go build -tags embedded -ldflags "-s -w -H windowsgui -X kanjuba/backend/internal/updates.Version=$version" -o release/看剧吧.exe ./backend/cmd/kanjuba
     }
     if ($Target -ne 'Windows') {
         & "$PSScriptRoot/android.ps1"
     }
+    $packages = @()
+    if ($Target -ne 'Android') { $packages += '看剧吧.exe' }
+    if ($Target -ne 'Windows') { $packages += '看剧吧-arm64.apk','看剧吧-通用版.apk' }
+    $packages | ForEach-Object {
+        $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path release $_)).Hash.ToLowerInvariant()
+        "$hash  $_"
+    } | Set-Content release/SHA256SUMS -Encoding utf8NoBOM
 } finally {
     Pop-Location
 }

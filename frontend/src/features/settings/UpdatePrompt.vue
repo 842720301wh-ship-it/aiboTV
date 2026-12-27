@@ -1,4 +1,6 @@
 <script setup>
+import UpdateAction from './UpdateAction.vue';
+import { installing } from './install';
 import { ref, watch, onMounted, onUnmounted } from 'vue';
 import { ElDialog } from 'element-plus';
 import { ArrowUpCircle } from 'lucide-vue-next';
@@ -11,10 +13,14 @@ const ready = ref(false);
 const visible = ref(false);
 let viewed = false;
 function onBack() {
+  if (visible.value && installing.value) {
+    history.pushState({ update: true }, '', '#update');
+    return;
+  }
   visible.value = false;
 }
 function dismiss() {
-  if (!visible.value) return;
+  if (!visible.value || installing.value) return;
   visible.value = false;
   if (history.state?.update) history.back();
 }
@@ -64,13 +70,15 @@ onUnmounted(() => window.removeEventListener('popstate', onBack));
       </div>
     </template>
     <template #footer>
-      <button @click="dismiss">稍后再说</button>
+      <button v-if="!installing" @click="dismiss">稍后再说</button>
+      <UpdateAction v-if="asset" />
       <a
-        :href="asset?.browser_download_url || repo + '/releases/latest'"
+        v-else
+        :href="repo + '/releases/latest'"
         target="_blank"
         rel="noopener noreferrer"
         @click="dismiss"
-        >{{ asset ? '立即更新' : '查看发布' }}</a
+        >查看发布</a
       >
     </template>
   </ElDialog>
@@ -126,7 +134,7 @@ onUnmounted(() => window.removeEventListener('popstate', onBack));
   border-radius: 12px;
   font-size: 15px;
 }
-.update-prompt .el-dialog__footer a {
+.update-prompt .el-dialog__footer :is(a, .install-btn) {
   text-decoration: none;
   background: var(--green);
   color: #09261e;

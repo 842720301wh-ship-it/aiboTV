@@ -58,10 +58,37 @@ try {
     }
     await launch({ release: item });
     await dialog.waitFor();
-    assert.equal(
-      await dialog.locator('a').getAttribute('href'),
-      assets[mobile ? 0 : 1].browser_download_url,
-    );
+    await dialog.getByText('立即更新').waitFor();
+    const submissions = [];
+    let mode = 'cancel';
+    let handoffs = 0;
+    await p.route('**/api/updates/install', async (r) => {
+      const req = r.request();
+      submissions.push([req.method(), req.headers()['x-kanjuba'], req.postDataJSON()]);
+      if (mode === 'cancel') {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        return r.abort().catch(() => {});
+      }
+      const events = [
+        { phase: 'download', received: 10, total: 20 },
+        { phase: 'verify' },
+        mode === 'error'
+          ? { phase: 'error', message: '校验失败' }
+          : { phase: mobile ? 'android' : 'restart' },
+      ];
+      return r.fulfill({
+        contentType: 'application/x-ndjson',
+        body: events.map((e) => JSON.stringify(e) + '\n').join(''),
+      });
+    });
+    await p.route('**/__install_update', (r) => {
+      handoffs++;
+      return r.fulfill({ status: 204 });
+    });
+    await p.route('**/api/version', (r) => {
+      handoffs++;
+      return r.fulfill({ body: next.slice(1) });
+    });
     const bounds = await dialog.boundingBox();
     for (const action of await dialog.locator('button,a').all()) {
       const box = await action.boundingBox();
@@ -79,6 +106,30 @@ try {
     await dialog.getByText('稍后再说').click();
     await dialog.waitFor({ state: 'hidden' });
     assert.equal(new URL(p.url()).hash, '');
+    await launch({ release: item });
+    await dialog.getByText('立即更新').click();
+    await p.waitForFunction(() => document.body.innerText.includes('取消下载'));
+    await dialog.getByText('取消下载').click();
+    await dialog.getByText('立即更新').waitFor();
+    mode = 'error';
+    await dialog.getByText('立即更新').click();
+    await dialog.getByText('校验失败').waitFor();
+    assert.equal(handoffs, 0);
+    mode = 'success';
+    data = { release: null };
+    const handoff = p.waitForRequest(mobile ? '**/__install_update' : '**/api/version');
+    await dialog.getByText('重试').click();
+    await handoff;
+    if (mobile) {
+      await dialog.getByText('继续安装').waitFor();
+    } else {
+      await p.waitForURL('http://127.0.0.1:17628/');
+    }
+    assert.equal(handoffs, 1);
+    assert.ok(submissions.length >= 2);
+    for (const request of submissions) {
+      assert.deepEqual(request, ['POST', '1', { tag: next, name: assets[mobile ? 0 : 1].name }]);
+    }
     await launch({ release: { tag_name: next } });
     await dialog.waitFor();
     assert.equal(

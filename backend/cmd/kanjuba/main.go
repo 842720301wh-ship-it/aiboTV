@@ -22,6 +22,16 @@ func main() {
 	}
 	app := server.New(webui.Files(), dir)
 	listener, err := net.Listen("tcp", app.Addr)
+	restarted := runtime.GOOS == "windows" && len(os.Args) == 2 && os.Args[1] == "--restarted"
+	if restarted {
+		for i := 0; i < 60 && err != nil; i++ {
+			time.Sleep(200 * time.Millisecond)
+			listener, err = net.Listen("tcp", app.Addr)
+		}
+		if err == nil {
+			server.StopWhenIdle(app, 5*time.Minute)
+		}
+	}
 	if runtime.GOOS == "windows" && len(os.Args) == 1 {
 		exec.Command("rundll32", "url.dll,FileProtocolHandler", "http://"+app.Addr).Start()
 		if err == nil {

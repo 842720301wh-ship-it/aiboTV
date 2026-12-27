@@ -1,4 +1,6 @@
 <script setup>
+import UpdateAction from './UpdateAction.vue';
+import { installing } from './install';
 import { onMounted } from 'vue';
 import {
   Download,
@@ -8,8 +10,8 @@ import {
   ChevronRight,
 } from 'lucide-vue-next';
 import { ElMessage } from 'element-plus';
-import { mobile as android, native } from '@/shared/platform';
-import { repo } from './release';
+import { native } from '@/shared/platform';
+import { compareVersions, repo } from './release';
 import {
   version,
   release,
@@ -26,7 +28,7 @@ const { page } = defineProps(['page']);
 const emit = defineEmits(['contact']);
 const group = '345353411';
 onMounted(() => {
-  if (page === '软件更新') check();
+  if (page === '软件更新' && !installing.value) check();
 });
 async function copy() {
   try {
@@ -61,21 +63,12 @@ const rules = [
         <b>{{ release.tag_name }}</b>
         <p>{{ release.published_at?.slice(0, 10) }}</p>
         <p class="notes" v-if="release.body">{{ release.body }}</p>
-        <a
-          class="cta"
-          v-if="asset"
-          :href="asset.browser_download_url"
-          target="_blank"
-          rel="noreferrer"
-          ><Download />下载 {{ android ? 'Android' : 'Windows' }} 版<span
-            v-if="asset.size"
-          >
-            · {{ (asset.size / 1048576).toFixed(1) }} MB</span
-          ></a
-        >
-        <p v-else>该版本未提供本机安装包</p>
+        <template v-if="compareVersions(release.tag_name, version) === 1 && !stale">
+          <UpdateAction v-if="asset" />
+          <p v-else>该版本未提供本机安装包</p>
+        </template>
       </div>
-      <button class="cta" @click="check(true)" :disabled="busy">
+      <button class="cta" @click="check(true)" :disabled="busy || installing">
         <RefreshCw :class="{ spin: busy }" />{{ error ? '重试' : '重新检查' }}
       </button>
       <a

@@ -20,9 +20,10 @@ const releases = "https://github.com" + project
 const releaseAPI = "https://api.github.com/repos" + project + "/latest"
 
 type download struct {
-	Name string `json:"name"`
-	URL  string `json:"browser_download_url"`
-	Size int64  `json:"size"`
+	Digest string `json:"digest,omitempty"`
+	Name   string `json:"name"`
+	URL    string `json:"browser_download_url"`
+	Size   int64  `json:"size"`
 }
 
 type releaseInfo struct {

@@ -18,7 +18,13 @@ func New(static fs.FS, configDir string) *http.Server {
 	client := &http.Client{Timeout: 12 * time.Second}
 	mux := http.NewServeMux()
 	mux.Handle("GET /api/catalog", catalog.Handler{Client: client})
-	mux.Handle("GET /api/updates", updates.New(client))
+	updater := updates.New(client)
+	mux.Handle("GET /api/updates", updater)
+	mux.Handle("POST /api/updates/install", updater.Install(Address))
+	mux.HandleFunc("GET /api/version", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Write([]byte(updates.Version))
+	})
 	mux.Handle("POST /api/pair", pairing.NewHandler(filepath.Join(configDir, "Kanjuba", "pair.json"), Address))
 	mux.HandleFunc("GET /api/alive", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusNoContent) })
 	mux.Handle("GET /", http.FileServerFS(static))
