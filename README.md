@@ -98,3 +98,12 @@ npm run build:android
 ### Windows 安装器构建环境
 
 需要 .NET Framework 4.8、NSIS 3 和 WebView2 SDK。将 NSIS_HOME 指向 makensis.exe 所在目录，或将其加入 PATH。首次构建从 NuGet 获取 WebView2 SDK。运行 npm run build:windows 生成安装器。
+## 支持项目
+
+如果这个项目对你有帮助，欢迎 Star，也可以自愿赞赏支持维护。
+
+<p align="center">
+  <img src="assets/sponsor-wechat.jpg" alt="微信赞赏码" width="320" />
+</p>
+
+问题反馈请通过仓库问题，或加入QQ交流群：345353411。
