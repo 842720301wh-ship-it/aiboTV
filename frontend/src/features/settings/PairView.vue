@@ -1,5 +1,7 @@
 <script setup>
-import { ref, computed, onUnmounted } from 'vue';
+import Scanner from './Scanner.vue';
+import { ScanLine } from 'lucide-vue-next';
+import { watch, ref, computed, onUnmounted } from 'vue';
 import { state, peer, sync, disconnect, status, last } from '@/stores/sync';
 import { mobile } from '@/shared/platform';
 import { pairDevice as api } from '@/api';
@@ -15,6 +17,40 @@ const seconds = computed(() =>
 );
 const pair = computed(() => (mobile ? !!peer.value : state.value.paired));
 const mark = (p) => p?.slice(0, 8).toUpperCase();
+const scanning = ref(false);
+const qr = ref('');
+const payload = computed(() => state.value.code && state.value.ips?.length && seconds.value > 0
+  ? JSON.stringify(['aiboTV', state.value.ips, state.value.pin, state.value.code]) : '');
+watch(payload, async (text) => {
+  qr.value = '';
+  if (!text || mobile) return;
+  const { default: encoder } = await import('qrcode');
+  const image = await encoder.toDataURL(text, { width: 360, margin: 4 });
+  if (payload.value === text) qr.value = image;
+}, { immediate: true });
+async function scanned(text) {
+  scanning.value = false;
+  status.value = '';
+  busy.value = true;
+  try {
+    const [id, addresses, fingerprint, digits] = JSON.parse(text);
+    if (id !== 'aiboTV' || !Array.isArray(addresses) || !/^[a-f0-9]{64}$/i.test(fingerprint) || !/^\d{6}$/.test(digits)) throw Error();
+    for (const address of addresses.slice(0, 8)) {
+      if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(address)) continue;
+      const result = await api({ op: 'probe', ip: address }).catch(() => null);
+      if (result?.pin !== fingerprint) continue;
+      ip.value = address;
+      pin.value = fingerprint;
+      code.value = digits;
+      return await connect();
+    }
+    status.value = '未找到电脑，请检查局域网或重新生成二维码';
+  } catch {
+    status.value = '请扫描看剧吧配对二维码';
+  } finally {
+    busy.value = false;
+  }
+}
 async function connect() {
   busy.value = true;
   status.value = '';
@@ -78,7 +114,11 @@ async function move() {
     </template>
     <template v-else-if="mobile">
       <h3>连接电脑</h3>
-      <p>在电脑端打开「设置 → 设备配对」，生成配对码。</p>
+      <Scanner v-if="scanning" @scan="scanned" @close="scanning = false"
+        @error="scanning = false; status = '无法使用相机，请允许相机权限或手动配对'" />
+      <button v-else class="link" :disabled="busy" @click="status = ''; scanning = true"><ScanLine />扫一扫</button>
+      <template v-if="!scanning">
+      <p>手动配对</p>
       <input
         v-model="ip"
         placeholder="电脑局域网 IP"
@@ -101,11 +141,13 @@ async function move() {
       >
         {{ pin ? '确认配对' : '连接电脑' }}
       </button>
+      </template>
     </template>
     <template v-else>
       <h3>连接手机</h3>
       <p>手机与电脑连接同一局域网，在手机端打开「设置 → 设备配对」。</p>
       <div class="note" v-if="state.code && seconds">
+        <img v-if="qr" :src="qr" alt="配对二维码" style="display:block;width:min(212px,100%);margin:auto;border-radius:10px" />
         <p>电脑地址</p>
         <div v-for="address in state.ips">{{ address }}</div>
         <p v-if="!state.ips?.length">未找到局域网地址</p>

@@ -74,6 +74,7 @@ export function useCatalog() {
     go('搜索');
   }
   async function load(reset = false) {
+    if (loading.value && !reset) return;
     request?.abort();
     const ctrl = (request = new AbortController());
     if (reset) {
@@ -95,7 +96,7 @@ export function useCatalog() {
           (x) => !rows.value.some((y) => keyOf(x) === keyOf(y)),
         ),
       );
-      more.value = ++pg.value < Number(result.pages);
+      more.value = ++pg.value < Number(result.pages) && result.items.length > 0;
     } catch {
       if (!ctrl.signal.aborted) error.value = true;
     } finally {

@@ -3,6 +3,7 @@ package updates
 import (
 	"context"
 	"net/http"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -21,6 +22,15 @@ func New(client *http.Client) *Service { return &Service{client: client} }
 func (s *Service) latest(parent context.Context) lookup {
 	ctx, cancel := context.WithTimeout(parent, 8*time.Second)
 	defer cancel()
+	if runtime.GOOS == "windows" {
+		probe, stop := context.WithTimeout(ctx, 3*time.Second)
+		got := s.manifest(probe)
+		stop()
+		if got.Release != nil {
+			got.Checked = time.Now().UnixMilli()
+			return got
+		}
+	}
 	result := make(chan lookup, 2)
 	go func() { result <- s.fromAPI(ctx) }()
 	timer := time.NewTimer(650 * time.Millisecond)

@@ -12,7 +12,7 @@ import (
 	"kanjuba/backend/internal/updates"
 )
 
-const Address = "127.0.0.1:17628"
+var Address = "127.0.0.1:17628"
 
 func New(static fs.FS, configDir string) *http.Server {
 	client := &http.Client{Timeout: 12 * time.Second}

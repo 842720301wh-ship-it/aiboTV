@@ -189,7 +189,7 @@ func (s *Service) selectPackage(tag, name string) (download, bool) {
 			continue
 		}
 		ext := strings.ToLower(filepath.Ext(name))
-		if runtime.GOOS == "windows" && ext == ".exe" || runtime.GOOS == "android" && ext == ".apk" {
+		if runtime.GOOS == "windows" && name == archiveName(tag) || runtime.GOOS == "android" && ext == ".apk" {
 			return a, true
 		}
 	}
@@ -254,7 +254,7 @@ func (s *Service) Install(host string) http.Handler {
 			report(progress{Phase: "android"})
 			return
 		}
-		if e = replaceWindows(current, path, choice.Tag); e != nil {
+		if e = replaceWindows(current, path); e != nil {
 			fail(e.Error())
 			return
 		}

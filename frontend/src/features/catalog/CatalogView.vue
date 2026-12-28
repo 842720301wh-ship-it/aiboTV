@@ -1,4 +1,5 @@
 <script setup>
+import { watchEffect, ref } from 'vue';
 import {
   Search,
   History,
@@ -33,6 +34,16 @@ const {
   switchSource,
   latest,
 } = useCatalog();
+const edge = ref(null);
+watchEffect((cleanup) => {
+  const target = edge.value;
+  if (!target || loading.value || error.value || !more.value) return;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && edge.value === target && !loading.value && more.value && !error.value) load();
+  }, { rootMargin: '0px 0px 360px' });
+  observer.observe(target);
+  cleanup(() => observer.disconnect());
+}, { flush: 'post' });
 </script>
 <template>
   <header>
@@ -117,7 +128,7 @@ const {
         <span v-if="loading">加载中…</span
         ><button v-else-if="error" @click="load()">
           片源暂不可用，点击重试</button
-        ><button v-else-if="more" @click="load()">加载更多</button>
+        ><span v-else-if="more" :ref="el => edge = el" class="page-edge" aria-hidden="true"></span>
         <span v-else-if="!section.items.length">{{
           shelf
             ? page === '我的收藏'

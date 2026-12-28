@@ -11,7 +11,7 @@ const next =
     .split('.')
     .map((x, i) => (i === 2 ? Number(x) + 1 : x))
     .join('.');
-const server = spawn('release/看剧吧.exe', ['test'], {
+const server = spawn('work/windows/Service.exe', ['--desktop'], {
   windowsHide: true,
   env: { ...process.env, APPDATA: path.resolve('work/update-test') },
 });
@@ -38,7 +38,7 @@ try {
         ? r.fulfill({ status: 502, body: 'offline' })
         : r.fulfill({ json: data });
     });
-    const assets = ['Kanjuba-arm64.apk', 'Kanjuba.exe'].map((name) => ({
+    const assets = ['Kanjuba-arm64.apk', 'aiboTV-' + next.slice(1) + '-full.zip'].map((name) => ({
       name,
       browser_download_url: repo + '/releases/download/' + next + '/' + name,
     }));
@@ -51,7 +51,7 @@ try {
     async function launch(response) {
       data = response;
       calls = 0;
-      await p.goto('http://127.0.0.1:17628');
+      await p.goto('http://127.0.0.1:17630');
       await p.waitForSelector('.hero');
       await p.waitForTimeout(400);
       assert.equal(calls, 1);
@@ -123,7 +123,7 @@ try {
     if (mobile) {
       await dialog.getByText('继续安装').waitFor();
     } else {
-      await p.waitForURL('http://127.0.0.1:17628/');
+      await p.waitForURL('http://127.0.0.1:17630/');
     }
     assert.equal(handoffs, 1);
     assert.ok(submissions.length >= 2);

@@ -26,7 +26,7 @@ export function chooseAsset(assets, android, arm32 = false) {
           ? /\.apk$/i.test(a.name) &&
             !/x86/i.test(a.name) &&
             !(arm32 ? /arm64|aarch64/i : /armeabi|armv7/i).test(a.name)
-          : /\.exe$/i.test(a.name) && !/arm64/i.test(a.name)),
+          : /^aiboTV-\d+\.\d+\.\d+-full\.zip$/.test(a.name)),
     )
     .sort(
       (a, b) =>

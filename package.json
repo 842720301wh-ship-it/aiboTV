@@ -1,8 +1,8 @@
 {
   "name": "kanjuba",
   "private": true,
-  "version": "1.0.2",
-  "androidVersionCode": 3,
+  "version": "1.0.3",
+  "androidVersionCode": 4,
   "type": "module",
   "scripts": {
     "dev": "vite frontend",
@@ -19,14 +19,16 @@
     "icons": "node scripts/icons.mjs"
   },
   "dependencies": {
-    "vue": "3.5.45",
     "element-plus": "2.14.8",
+    "hls.js": "1.6.13",
+    "jsqr": "1.4.0",
     "lucide-vue-next": "0.468.0",
-    "hls.js": "1.6.13"
+    "qrcode": "1.5.4",
+    "vue": "3.5.45"
   },
   "devDependencies": {
-    "vite": "6.4.1",
     "@vitejs/plugin-vue": "5.2.4",
-    "playwright-core": "1.58.2"
+    "playwright-core": "1.58.2",
+    "vite": "6.4.1"
   }
 }

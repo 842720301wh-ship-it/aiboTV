@@ -2,7 +2,7 @@ import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-const server = spawn('release/看剧吧.exe', ['test'], {
+const server = spawn('work/windows/Service.exe', ['--desktop'], {
   windowsHide: true,
   env: { ...process.env, APPDATA: path.resolve('work/ui-test') },
 });
@@ -40,7 +40,7 @@ try {
     }),
   );
   await p.route('**/missing.mp4', (r) => {});
-  await p.goto('http://127.0.0.1:17628');
+  await p.goto('http://127.0.0.1:17630');
   await p.waitForSelector('.hero');
   for (const [width, height] of [
     [280, 653],

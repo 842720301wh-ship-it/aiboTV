@@ -13,7 +13,7 @@ test('版本按数字比较', () => {
   assert.equal(compare('v1.0.0', '1.1.0'), '当前版本较新');
 });
 test('从本仓库选择兼容安装包', () => {
-  const list = ['video-arm64.apk', 'video.apk', 'video.exe'].map((name) => ({
+  const list = ['video-arm64.apk', 'video.apk', 'aiboTV-Setup-x64.exe', 'aiboTV-1.2.3-full.zip'].map((name) => ({
     name,
     browser_download_url: repo + '/releases/download/v1/' + name,
   }));
@@ -23,7 +23,7 @@ test('从本仓库选择兼容安装包', () => {
   });
   assert.equal(chooseAsset(list, true).name, 'video-arm64.apk');
   assert.equal(chooseAsset(list, true, true).name, 'video.apk');
-  assert.equal(chooseAsset(list, false).name, 'video.exe');
+  assert.equal(chooseAsset(list, false).name, 'aiboTV-1.2.3-full.zip');
 });
 test('播放进度格式', () => {
   assert.equal(clock(5), '00:05');

@@ -4,10 +4,10 @@
 
 ## 运行方式
 
-Windows 入口启动 Go 服务并打开默认浏览器。Android 通过 JNI 调用同一套 Go 服务，在 WebView 内加载界面。前端请求本机 HTTP 接口，播放器按片源返回的地址请求视频。
+Windows 的 scripts/windows/Desktop.cs 启动 Go 子进程，通过 WebView2 显示界面。Android 通过 JNI 调用同一套 Go 服务，在 WebView 内加载界面。前端请求本机 HTTP 接口，播放器按片源返回的地址请求视频。
 
 ~~~text
-Windows 浏览器 / Android WebView
+Windows WebView2 / Android WebView
   └─ Vue 3
       ├─ 片库、播放、设置
       ├─ 收藏、历史、同步日志
@@ -44,7 +44,7 @@ Windows 浏览器 / Android WebView
 | POST /api/pair | 设备配对、同步和解除。仅接受指定本机 Host 和自定义请求头 |
 | GET /api/alive | 桌面页面心跳 |
 
-本机服务仅监听 127.0.0.1:17628。Vite 在开发时转发 /api，并改写 Host。启用配对时，电脑另开 TCP 17629 供局域网设备连接，手机核对设备识别码后保存对应凭据。请勿把这个端口暴露到公网。
+桌面服务监听 127.0.0.1:17630，Android 和开发服务监听 127.0.0.1:17628。Vite 在开发时转发 /api，并改写 Host。启用配对时，电脑另开 TCP 17629 供局域网设备连接，手机核对设备识别码后保存对应凭据。请勿把这个端口暴露到公网。
 
 ## 修改片源
 

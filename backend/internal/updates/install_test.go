@@ -1,21 +1,17 @@
 package updates
 
 import (
-	"bufio"
 	"context"
 	"crypto/sha256"
-	"errors"
+
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"os/exec"
-	"path/filepath"
-	"runtime"
+
 	"strings"
 	"testing"
-	"time"
 )
 
 func TestStage(t *testing.T) {
@@ -94,63 +90,5 @@ func TestInstallGuards(t *testing.T) {
 	}
 	if !newer("v1.0.10", "1.0.2") {
 		t.Fatal("version")
-	}
-}
-
-func TestRollback(t *testing.T) {
-	dir := t.TempDir()
-	current, staged := filepath.Join(dir, "app.exe"), filepath.Join(dir, "new")
-	os.WriteFile(current, []byte("old"), 0600)
-	os.WriteFile(staged, []byte("new"), 0600)
-	err := swapProgram(current, staged, func(string) error { return errors.New("start failed") })
-	data, e := os.ReadFile(current)
-	if err == nil || e != nil || string(data) != "old" {
-		t.Fatal(err, e)
-	}
-}
-
-func TestLiveSwap(t *testing.T) {
-	if runtime.GOOS != "windows" {
-		t.Skip()
-	}
-	if os.Getenv("KANJUBA_SWAP_CHILD") == "1" {
-		fmt.Println("ready")
-		time.Sleep(20 * time.Second)
-		return
-	}
-	dir := t.TempDir()
-	current, staged := filepath.Join(dir, "app.exe"), filepath.Join(dir, "new.part")
-	exe, e := os.Executable()
-	if e != nil {
-		t.Fatal(e)
-	}
-	data, e := os.ReadFile(exe)
-	if e != nil {
-		t.Fatal(e)
-	}
-	for _, path := range []string{current, staged} {
-		if e = os.WriteFile(path, data, 0700); e != nil {
-			t.Fatal(e)
-		}
-	}
-	child := exec.Command(current, "-test.run=^TestLiveSwap$")
-	child.Env = append(os.Environ(), "KANJUBA_SWAP_CHILD=1")
-	out, e := child.StdoutPipe()
-	if e != nil {
-		t.Fatal(e)
-	}
-	if e = child.Start(); e != nil {
-		t.Fatal(e)
-	}
-	defer func() { child.Process.Kill(); child.Wait() }()
-	scanner := bufio.NewScanner(out)
-	if !scanner.Scan() || scanner.Text() != "ready" {
-		t.Fatal("test process unavailable")
-	}
-	if e = swapProgram(current, staged, func(path string) error { return exec.Command(path, "-test.run=^$").Run() }); e != nil {
-		t.Fatal(e)
-	}
-	if _, e = os.Stat(current + ".previous"); e != nil {
-		t.Fatal(e)
 	}
 }

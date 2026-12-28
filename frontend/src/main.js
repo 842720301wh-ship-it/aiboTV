@@ -9,6 +9,7 @@ import './styles/index.css';
 import { heartbeat } from '@/api';
 import { mobile } from '@/shared/platform';
 if (mobile) document.documentElement.classList.add('android');
+if (navigator.userAgent.includes('KanjubaDesktop')) document.documentElement.classList.add('desktop');
 createApp(App).mount('#app');
 if (location.port === '17628' && !mobile) {
   heartbeat();

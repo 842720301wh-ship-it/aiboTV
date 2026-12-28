@@ -1,73 +1,86 @@
 package updates
 
 import (
-	"debug/buildinfo"
+	"archive/zip"
 	"debug/pe"
+	_ "embed"
 	"errors"
+	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 )
 
-func windowsPackage(path string) bool {
-	info, e := buildinfo.ReadFile(path)
-	if e != nil || info.Path != "kanjuba/backend/cmd/kanjuba" {
-		return false
-	}
-	f, e := pe.Open(path)
-	if e != nil {
-		return false
-	}
-	defer f.Close()
-	return f.Machine == pe.IMAGE_FILE_MACHINE_AMD64 && f.Characteristics&pe.IMAGE_FILE_DLL == 0
-}
+//go:embed apply.ps1
+var applyScript string
 
-func matchesVersion(path, tag string) bool {
-	info, err := buildinfo.ReadFile(path)
+const files = "Kanjuba.exe Service.exe Microsoft.Web.WebView2.Core.dll Microsoft.Web.WebView2.WinForms.dll WebView2Loader.dll"
+
+func unpack(path, dir string) error {
+	z, err := zip.OpenReader(path)
 	if err != nil {
-		return false
+		return err
 	}
-	for _, setting := range info.Settings {
-		if setting.Key != "-ldflags" {
-			continue
-		}
-		for _, flag := range strings.Fields(setting.Value) {
-			if v, found := strings.CutPrefix(flag, "kanjuba/backend/internal/updates.Version="); found {
-				return versionPattern.MatchString(v) && !newer(tag, v) && !newer(v, tag)
-			}
-		}
+	defer z.Close()
+	required := map[string]bool{}
+	for _, name := range strings.Fields(files) {
+		required[name] = true
 	}
-	return false
+	remaining := int64(maxPackage)
+	for _, entry := range z.File {
+		if !required[entry.Name] || !entry.Mode().IsRegular() || entry.UncompressedSize64 > uint64(remaining) {
+			return errors.New("invalid archive entry")
+		}
+		delete(required, entry.Name)
+		target := filepath.Join(dir, entry.Name)
+		src, err := entry.Open()
+		if err != nil {
+			return err
+		}
+		dst, err := os.OpenFile(target, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if err != nil {
+			src.Close()
+			return err
+		}
+		n, err := io.Copy(dst, io.LimitReader(src, remaining+1))
+		src.Close()
+		closeErr := dst.Close()
+		if err != nil || closeErr != nil || n > remaining {
+			return errors.New("invalid file")
+		}
+		remaining -= n
+		binary, err := pe.Open(target)
+		if err != nil {
+			return err
+		}
+		binary.Close()
+	}
+	if len(required) != 0 {
+		return errors.New("incomplete archive")
+	}
+	return nil
 }
 
-func replaceWindows(current, staged, tag string) error {
-	if !windowsPackage(staged) || !matchesVersion(staged, tag) {
-		return errors.New("安装包与 Windows 版不匹配")
+func replaceWindows(current, path string) error {
+	if filepath.Base(current) != "Service.exe" {
+		return errors.New("请使用桌面版更新")
 	}
-	return swapProgram(current, staged, func(path string) error {
-		return exec.Command(path, "--restarted").Start()
-	})
-}
-
-func swapProgram(current, staged string, start func(string) error) error {
-	backup := current + ".previous"
-	if _, e := os.Lstat(backup); e == nil && !windowsPackage(backup) {
-		return errors.New("备份路径已被占用")
+	dir, err := os.MkdirTemp(filepath.Dir(current), ".aiboTV-update-")
+	if err != nil {
+		return errors.New("无法创建更新目录")
 	}
-	if e := os.Rename(current, backup); e != nil {
-		return errors.New("无法备份原程序，请检查文件权限")
+	if unpack(path, dir) != nil {
+		os.RemoveAll(dir)
+		return errors.New("更新包损坏或文件不完整")
 	}
-	rollback := func() error {
-		if os.Rename(backup, current) != nil {
-			return errors.New("请从 .previous 文件恢复原程序")
-		}
-		return errors.New("替换或启动失败，已恢复原程序")
-	}
-	if os.Rename(staged, current) != nil {
-		return rollback()
-	}
-	if start(current) != nil {
-		return rollback()
+	shell := filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+	cmd := exec.Command(shell, "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", applyScript)
+	cmd.Dir = filepath.Dir(current)
+	cmd.Env = append(os.Environ(), "AIBOTV_FILES="+files, "AIBOTV_STAGE="+dir)
+	if cmd.Start() != nil {
+		os.RemoveAll(dir)
+		return errors.New("更新助手启动失败")
 	}
 	return nil
 }

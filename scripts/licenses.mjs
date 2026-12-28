@@ -1,11 +1,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-const names = ['vue', 'element-plus', 'lucide-vue-next', 'hls.js'];
+const names = ['vue', 'element-plus', 'lucide-vue-next', 'hls.js', 'qrcode', 'jsqr'];
 writeFileSync(
   'frontend/public/licenses.txt',
   names
     .map(
       (n) =>
-        n + '\n\n' + readFileSync('node_modules/' + n + '/LICENSE', 'utf8'),
+        n + '\n\n' + readFileSync('node_modules/' + n + (n === 'qrcode' ? '/license' : '/LICENSE'), 'utf8'),
     )
-    .join('\n\n'),
+    .join('\n\n').trimEnd() + '\n',
 );

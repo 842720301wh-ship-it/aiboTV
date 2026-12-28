@@ -17,6 +17,16 @@ import android.widget.FrameLayout;
 public class MainActivity extends Activity {
     static {System.loadLibrary("kanju");}
     private native void startServer(String cache);
+    private PermissionRequest camera;
+    public void onRequestPermissionsResult(int id,String[] permissions,int[] results){
+        super.onRequestPermissionsResult(id,permissions,results);
+        if(id==31&&camera!=null){
+            if(results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED)
+                camera.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            else camera.deny();
+            camera=null;
+        }
+    }
     private WebView browser;
     private FrameLayout root;
     private View full;
@@ -76,6 +86,21 @@ public class MainActivity extends Activity {
             }
         });
         browser.setWebChromeClient(new WebChromeClient(){
+            public void onPermissionRequestCanceled(PermissionRequest r){if(camera==r)camera=null;}
+            public void onPermissionRequest(PermissionRequest r){
+                if(!HOME.equals(r.getOrigin().toString())||camera!=null||
+                    !Arrays.asList(r.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)){
+                    r.deny();
+                    return;
+                }
+                String permission=android.Manifest.permission.CAMERA;
+                if(checkSelfPermission(permission)==PackageManager.PERMISSION_GRANTED)
+                    r.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                else{
+                    camera=r;
+                    requestPermissions(new String[]{permission},31);
+                }
+            }
             public void onShowCustomView(View view,CustomViewCallback cb){
                 full=view;
                 callback=cb;

@@ -2,7 +2,7 @@ import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-const server = spawn('release/看剧吧.exe', ['test'], {
+const server = spawn('work/windows/Service.exe', ['--desktop'], {
   windowsHide: true,
   env: { ...process.env, APPDATA: path.resolve('work/test-config') },
 });
@@ -18,7 +18,7 @@ try {
   for (const p of [pc, mobile]) {
     p.setDefaultTimeout(12000);
     p.on('pageerror', (e) => console.log('ERROR', e.message));
-    await p.goto('http://127.0.0.1:17628');
+    await p.goto('http://127.0.0.1:17630');
     await p.waitForSelector('.hero');
   }
   await pc.click('.secondary');

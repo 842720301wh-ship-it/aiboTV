@@ -14,13 +14,16 @@ try {
     npm.cmd test
     if ($Target -ne 'Android') {
         $version=(Get-Content package.json -Raw|ConvertFrom-Json).version
-        go build -tags embedded -ldflags "-s -w -H windowsgui -X kanjuba/backend/internal/updates.Version=$version" -o release/看剧吧.exe ./backend/cmd/kanjuba
+        New-Item -ItemType Directory -Force work/windows | Out-Null
+        go build -tags embedded -ldflags "-s -w -H windowsgui -X kanjuba/backend/internal/updates.Version=$version" -o work/windows/Service.exe ./backend/cmd/kanjuba
+        & "$PSScriptRoot/windows/build.ps1"
+        & "$PSScriptRoot/windows/archive.ps1" $version
     }
     if ($Target -ne 'Windows') {
         & "$PSScriptRoot/android.ps1"
     }
     $packages = @()
-    if ($Target -ne 'Android') { $packages += '看剧吧.exe' }
+    if ($Target -ne 'Android') { $packages += 'aiboTV-Setup-x64.exe',"aiboTV-$version-full.zip",'latest.json' }
     if ($Target -ne 'Windows') { $packages += '看剧吧-arm64.apk','看剧吧-通用版.apk' }
     $packages | ForEach-Object {
         $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path release $_)).Hash.ToLowerInvariant()
@@ -29,3 +32,4 @@ try {
 } finally {
     Pop-Location
 }
+

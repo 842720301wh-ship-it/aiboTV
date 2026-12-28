@@ -1,0 +1,51 @@
+.desktop .wrap {
+  width: calc(100% - clamp(44px, 6vw, 128px));
+  max-width: 1680px;
+}
+.desktop .top {
+  height: 72px;
+  padding: 0;
+  gap: clamp(15px, 1.7vw, 30px);
+}
+.desktop .hero {
+  height: clamp(285px, min(30vw, 46vh), 500px);
+}
+.desktop .group {
+  margin: 26px 0 34px;
+}
+.desktop .heading {
+  margin-bottom: 16px;
+}
+.desktop .heading h2 {
+  font-size: 21px;
+}
+.desktop .grid {
+  gap: 22px clamp(12px, 1.2vw, 22px);
+}
+.desktop .top .desk,
+.desktop .top > button:last-child {
+  display: flex;
+}
+.desktop .bottom-nav {
+  display: none;
+}
+.desktop .top button {
+  flex-shrink: 0;
+}
+@media (max-width: 900px) {
+  .desktop .top {
+    height: auto;
+    padding: 12px 0;
+    gap: 6px 16px;
+  }
+  .desktop .top form {
+    width: 35%;
+  }
+  .desktop .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .desktop nav {
+    justify-content: flex-start;
+    gap: 32px;
+  }
+}
