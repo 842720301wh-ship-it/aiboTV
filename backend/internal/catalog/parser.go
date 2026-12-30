@@ -42,6 +42,12 @@ func parseLines(raw string) [][]episode {
 }
 
 type Video struct {
+	Area    string      `json:"area"`
+	Genre   string      `json:"genre"`
+	Updated string      `json:"updated"`
+	DB      string      `json:"db"`
+	Banner  string      `json:"banner"`
+	Count   int         `json:"count"`
 	ID      string      `json:"id"`
 	Source  string      `json:"src"`
 	Name    string      `json:"name"`
@@ -69,7 +75,7 @@ func normalize(rows []map[string]any, src, idFilter string) []Video {
 			continue
 		}
 
-		item := Video{ID: id, Source: src, Name: field("vod_name"), Type: field("type_name"), Pic: field("vod_pic"), Year: field("vod_year"), Remarks: field("vod_remarks")}
+		item := Video{Area: field("vod_area"), Genre: field("vod_class"), Updated: field("vod_time"), DB: field("vod_douban_id"), Banner: field("vod_pic_slide"), Count: len(lines[0]), ID: id, Source: src, Name: field("vod_name"), Type: field("type_name"), Pic: field("vod_pic"), Year: field("vod_year"), Remarks: field("vod_remarks")}
 		if idFilter != "" {
 			item.Lines = lines
 			item.Actor = field("vod_actor")

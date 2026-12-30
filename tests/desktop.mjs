@@ -34,7 +34,7 @@ try {
     await p.locator('article').nth(59).waitFor();
     assert.equal((await p.locator('header').first().boundingBox()).y,0);
     assert.deepEqual(requests,[1,2]);
-    await p.click(mobile ? 'footer button:last-child' : '[title="设置"]');
+    await p.locator('nav button:visible, footer button:visible').filter({ hasText: '我的' }).first().click();
     await p.getByText('设备配对',{exact:true}).click();
   }
   const [pc, phone]=pages;

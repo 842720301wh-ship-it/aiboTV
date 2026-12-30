@@ -61,6 +61,24 @@ small {
   object-fit: cover;
   transition: 0.4s;
 }
+.poster.channel-poster {
+  aspect-ratio: auto;
+}
+.poster.channel-poster img:not(.missing) {
+  display: block;
+  height: auto;
+  aspect-ratio: auto 0.72;
+  object-fit: contain;
+  transform: none;
+  transition: none;
+}
+.poster.channel-poster img.front-cover {
+  /* Keep the front panel to the right of the center spine. */
+  --front-width: calc(100% / 0.47);
+  width: var(--front-width);
+  max-width: none;
+  margin-left: calc(100% - var(--front-width));
+}
 .poster .missing {
   padding: 34%;
   object-fit: contain;

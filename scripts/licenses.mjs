@@ -7,5 +7,6 @@ writeFileSync(
       (n) =>
         n + '\n\n' + readFileSync('node_modules/' + n + (n === 'qrcode' ? '/license' : '/LICENSE'), 'utf8'),
     )
-    .join('\n\n').trimEnd() + '\n',
+    .join('\n\n').trimEnd() + '\n\noverlayscrollbars\n\n' +
+    readFileSync('scripts/overlayscrollbars.LICENSE', 'utf8').trimEnd() + '\n',
 );

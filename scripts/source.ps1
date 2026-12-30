@@ -1,7 +1,8 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$files = @('go.mod','package.json','package-lock.json','.prettierrc.json','.gitignore','README.md')
-$folders = @('frontend','backend','android','scripts','tests','docs')
+$files = @('go.mod','go.sum','package.json','package-lock.json','.prettierrc.json','.gitignore','README.md')
+$files += @('channel-worker/index.ts','channel-worker/categories.js','channel-worker/guard.test.mjs','channel-worker/limits.js','channel-worker/budget.js','channel-worker/wrangler.toml','channel-worker/package.json','channel-worker/package-lock.json','channel-worker/README.md','channel-worker/upstream/LICENSE')
+$folders = @('frontend','backend','android','scripts','tests','channel-worker/upstream/src')
 New-Item -ItemType Directory -Force (Join-Path $root 'release') | Out-Null
 $archive = Join-Path $root 'release/看剧吧-源码.zip'
 $stream = [IO.File]::Open($archive, [IO.FileMode]::Create)

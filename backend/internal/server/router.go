@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"kanjuba/backend/internal/catalog"
+	"kanjuba/backend/internal/ltx"
 	"kanjuba/backend/internal/pairing"
 	"kanjuba/backend/internal/updates"
 )
@@ -17,7 +18,14 @@ var Address = "127.0.0.1:17628"
 func New(static fs.FS, configDir string) *http.Server {
 	client := &http.Client{Timeout: 12 * time.Second}
 	mux := http.NewServeMux()
-	mux.Handle("GET /api/catalog", catalog.Handler{Client: client})
+	providerDir := configDir
+	if updates.AndroidCache != "" {
+		providerDir = updates.AndroidCache
+	}
+	ltx.Register(mux, updates.AndroidCache)
+	providers := catalog.New(filepath.Join(providerDir, "Kanjuba", "providers.json"))
+	mux.Handle("GET /api/catalog", providers)
+	mux.HandleFunc("POST /api/catalog/sync", providers.Sync)
 	updater := updates.New(client)
 	mux.Handle("GET /api/updates", updater)
 	mux.Handle("POST /api/updates/install", updater.Install(Address))

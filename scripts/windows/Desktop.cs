@@ -14,6 +14,19 @@ class Desktop : Form {
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern bool SetProcessDpiAwarenessContext(IntPtr mode);
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern bool ReleaseCapture();
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    void DragCaption() {
+        if (Control.MouseButtons != MouseButtons.Left || !ContainsFocus) return;
+        Point p = Cursor.Position;
+        ReleaseCapture();
+        // WM_NCLBUTTONDOWN / HTCAPTION lets Windows handle snap and restore.
+        SendMessage(Handle, 0x00A1, (IntPtr)2, (IntPtr)((p.X & 0xffff) | (p.Y << 16)));
+    }
+
     [STAThread]
     static void Main() {
         bool first;
@@ -34,24 +47,26 @@ class Desktop : Form {
         tray.Visible=false;
     }
 
+
+    bool ready, awaitingChoice;
+    void ReportState() {
+        if(view.CoreWebView2!=null)
+            view.CoreWebView2.PostWebMessageAsString(WindowState==FormWindowState.Maximized?"maximized":"normal");
+    }
+    protected override void WndProc(ref Message m) {
+        base.WndProc(ref m);
+        if(m.Msg!=0x84 || WindowState!=FormWindowState.Normal)return;
+        Point p=PointToClient(Cursor.Position);
+        int x=p.X<4 ? -1 : p.X>=ClientSize.Width-4 ? 1 : 0;
+        if(p.Y<4)m.Result=(IntPtr)(x==0?12:x<0?13:14);
+        else if(p.Y>=ClientSize.Height-4)m.Result=(IntPtr)(x==0?15:x<0?16:17);
+        else if(x!=0)m.Result=(IntPtr)(x<0?10:11);
+    }
     protected override void OnFormClosing(FormClosingEventArgs e) {
-        if(!exiting && e.CloseReason==CloseReason.UserClosing) {
-            using(var dialog=new Form {Text="看剧吧",ClientSize=new Size(348,122),StartPosition=FormStartPosition.CenterParent,
-                FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,ShowInTaskbar=false,
-                BackColor=BackColor,ForeColor=Color.White,Font=new Font("Microsoft YaHei UI",10)}) {
-                dialog.Controls.Add(new Label {Text="最小化到托盘，继续同步观看记录？",AutoSize=true,Left=20,Top=21});
-                var hide=new Button {Text="最小化到托盘",DialogResult=DialogResult.Yes,Bounds=new Rectangle(20,63,184,39),FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(66,230,177),ForeColor=Color.Black};
-                var quit=new Button {Text="退出",DialogResult=DialogResult.No,Bounds=new Rectangle(216,63,112,39),FlatStyle=FlatStyle.Flat};
-                dialog.Controls.AddRange(new Control[]{hide,quit});
-                dialog.AcceptButton=hide;
-                var answer=dialog.ShowDialog(this);
-                e.Cancel=answer!=DialogResult.No;
-                if(answer==DialogResult.Yes) {
-                    if(view.CoreWebView2!=null)view.CoreWebView2.ExecuteScriptAsync("document.querySelector('video')?.pause()");
-                    tray.Visible=true;
-                    Hide();
-                }
-            }
+        if(!exiting && ready && (e.CloseReason==CloseReason.UserClosing || e.CloseReason==CloseReason.TaskManagerClosing) && view.CoreWebView2!=null) {
+            e.Cancel=true;
+            awaitingChoice=true;
+            view.CoreWebView2.PostWebMessageAsString("close-request");
         }
         base.OnFormClosing(e);
     }
@@ -68,7 +83,14 @@ class Desktop : Form {
         FormClosed+=delegate { tray.Dispose(); };
         BackColor = Color.FromArgb(12,14,18);
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(640,420);
+        FormBorderStyle=FormBorderStyle.None;
+        MinimumSize = new Size(760,420);
+        BackColor=Color.FromArgb(12,14,18);
+        Padding=new Padding(4);
+        SizeChanged+=delegate {
+            Padding=new Padding(WindowState==FormWindowState.Normal ? 4 : 0);
+            if(ready) ReportState();
+        };
         var area = Screen.PrimaryScreen.WorkingArea;
         Size = new Size(Math.Min(1440,area.Width * 9/10),Math.Min(920,area.Height * 9/10));
         view.Dock = DockStyle.Fill;
@@ -93,6 +115,32 @@ class Desktop : Form {
             if(IsDisposed)return;
             await view.EnsureCoreWebView2Async(env);
             var core=view.CoreWebView2;
+            core.WebMessageReceived += (sender,args) => {
+                if(!args.Source.StartsWith(Home,StringComparison.Ordinal)) return;
+                string action;
+                try { action=args.TryGetWebMessageAsString(); } catch(ArgumentException) { return; }
+                if(action=="ready"){ready=true;return;}
+                if(action=="window-state"){ReportState();return;}
+                if(action=="close"){BeginInvoke(new Action(Close));return;}
+                if(action=="drag-caption"){BeginInvoke(new Action(DragCaption));return;}
+                if(action=="minimize"){WindowState=FormWindowState.Minimized;return;}
+                if(action=="maximize"){
+                    MaximizedBounds=Screen.FromControl(this).WorkingArea;
+                    WindowState=WindowState==FormWindowState.Maximized?FormWindowState.Normal:FormWindowState.Maximized;
+                    return;
+                }
+                if(!awaitingChoice)return;
+                awaitingChoice=false;
+                if(action=="tray"){tray.Visible=true; Hide();}
+                if(action=="exit"){exiting=true;BeginInvoke(new Action(Close));}
+            };
+            core.NavigationCompleted += (sender,args) => { ready=args.IsSuccess; };
+            core.ProcessFailed += (sender,args) => {
+                if(args.ProcessFailedKind==CoreWebView2ProcessFailedKind.RenderProcessExited || args.ProcessFailedKind==CoreWebView2ProcessFailedKind.BrowserProcessExited)ready=false;
+            };
+            // Avoid rebuilding native drag regions when the sticky header moves.
+            core.Settings.IsNonClientRegionSupportEnabled=false;
+            MaximizedBounds=Screen.FromControl(this).WorkingArea;
             core.Settings.AreDefaultContextMenusEnabled=false;
             core.Settings.IsStatusBarEnabled=false;
             core.Settings.AreDevToolsEnabled=false;
@@ -108,11 +156,11 @@ class Desktop : Form {
                 if(core.ContainsFullScreenElement){
                     previous=WindowState;
                     WindowState=FormWindowState.Normal;
-                    FormBorderStyle=FormBorderStyle.None;
+                    MaximizedBounds=Screen.FromControl(this).Bounds;
                     WindowState=FormWindowState.Maximized;
                 }else{
                     WindowState=FormWindowState.Normal;
-                    FormBorderStyle=FormBorderStyle.Sizable;
+                    MaximizedBounds=Screen.FromControl(this).WorkingArea;
                     WindowState=previous;
                 }
             };
@@ -125,3 +173,5 @@ class Desktop : Form {
         }
     }
 }
+
+

@@ -8,6 +8,25 @@ export const state = ref({});
 export const status = ref('');
 export const last = ref('');
 const journal = stored('watch-journal', {});
+export const incoming = ref(null);
+const received = stored('last-handoff', 0);
+export async function sendPlayback(item) {
+  if (!mobile || !peer.value) throw Error();
+  const at = Date.now();
+  const value = {
+    id: item.id,
+    src: item.src,
+    name: item.name,
+    pic: '',
+    remarks: '',
+  };
+  const data = await api({
+    op: 'sync',
+    ...peer.value,
+    log: { ...journal.value, 'cast:pc': { at, value } },
+  });
+  if (data['cast:pc']?.at !== at) throw Error();
+}
 const shelves = { r: records, s: saved };
 let applying = false,
   locked = false,
@@ -36,6 +55,21 @@ function apply(remote) {
   if (!remote) return;
   let changed = false;
   for (const [id, event] of Object.entries(remote)) {
+    if (id === 'cast:pc') {
+      if (
+        !mobile &&
+        event.at > received.value &&
+        Math.abs(Date.now() - event.at) < 60000 &&
+        event.value?.name
+      ) {
+        received.value = event.at;
+        incoming.value = event.value;
+        setTimeout(() => {
+          if (received.value === event.at) incoming.value = null;
+        }, 60000);
+      }
+      continue;
+    }
     const local = journal.value[id];
     if (
       local &&

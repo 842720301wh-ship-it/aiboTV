@@ -1,6 +1,6 @@
 .desktop .wrap {
-  width: calc(100% - clamp(44px, 6vw, 128px));
-  max-width: 1680px;
+  width: calc(100% - 32px);
+  max-width: none;
 }
 .desktop .top {
   height: 72px;

@@ -8,3 +8,178 @@
 @import './responsive.css';
 @import './navigation.css';
 @import './desktop.css';
+@import './studio.css';
+@import './density.css';
+/* Virtual rows supply their own spacers and tab scroll restoration. */
+.desktop main.wrap { overflow-anchor: none; }
+.desktop .top, .desktop .playback-title { user-select: none; }
+.desktop .top.wrap {
+  width: 100%;
+  max-width: none;
+  padding: 0 6px 0 16px;
+  gap: clamp(10px,1.4vw,24px);
+}
+.desktop .top form { min-width: 105px; flex-shrink: 2; }
+.desktop .top nav, .desktop .top button { flex-shrink: 0; }
+.window-buttons {
+  display: flex;
+  padding-left: 8px;
+  border-left: 1px solid #ffffff21;
+}
+.desktop .window-buttons button {
+  width: 38px;
+  height: 34px;
+  justify-content: center;
+  border-radius: 5px;
+  color: #ccd1da;
+}
+.desktop .window-buttons svg { width: 15px; height: 15px; }
+.desktop .window-buttons button:hover { background: #ffffff16; color: white; }
+.desktop .window-buttons button:last-child:hover { background: #c42b38; }
+.playback-title h2 { flex: 1; min-width: 0; }
+.playback-title .cast {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--green);
+  font-size: 13px;
+  text-decoration: none;
+  min-height: 40px;
+  white-space: nowrap;
+}
+.personal .section-nav { display: none; }
+@media (min-width: 761px) {
+  html:not(.android) #app:has(main > .personal) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  html:not(.android) main.wrap:has(> .personal) {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  html:not(.android) .personal.group {
+    display: grid;
+    grid-template-columns: clamp(210px,18vw,288px) minmax(0,1fr);
+    max-width: none;
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr);
+    margin: 0;
+    gap: 0;
+    border-top: 1px solid #ffffff0e;
+  }
+  html:not(.android) .personal > :is(.shortcuts, .personal-content) {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  html:not(.android) .personal .shortcuts > * { flex-shrink: 0; }
+  html:not(.android) .personal-content {
+    width: 100%;
+    margin: 0;
+    padding: 38px max(8%, (100% - 860px) / 2);
+  }
+  .personal .section-nav { display: flex; }
+  .personal .mobile-title, .personal .inactive { display: none; }
+  .personal .shortcuts {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 28px 14px;
+    gap: 4px;
+    background: #101318;
+    border-right: 1px solid #ffffff10;
+  }
+  .shortcuts strong { margin: 0 14px 18px; font-size: 20px; }
+  .shortcuts small { margin: 24px 14px 8px; }
+  .personal .shortcuts button {
+    flex-direction: row;
+    padding: 12px 14px;
+    background: transparent;
+    color: #c6ccd6;
+    border: 0;
+    border-radius: 8px;
+  }
+  .personal .shortcuts button:hover { background: #ffffff09; }
+  .personal .shortcuts button.selected { color: var(--green); background: #42e6b115; }
+  .personal-content { width: min(84%,860px); margin: 38px auto; }
+  .personal .personal-content h2 { font-size: 24px; margin-bottom: 24px; }
+  .personal-content .sheet { background: transparent; padding: 0; border: none; }
+  .personal-content .sheet label { min-height: 62px; }
+  .personal-content summary { pointer-events: none; list-style: none; }
+}
+@media (max-width: 760px) {
+  .personal .shortcuts .section-nav { display: none; }
+  .personal.detail .shortcuts { display: none; }
+  .personal .shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .personal .detail-title { display: flex; align-items: center; gap: 20px; }
+  .personal .detail-title button { color: var(--green); padding: 12px 0; }
+  .personal .support-heading,
+  .personal .support-link { grid-column: 1 / -1; }
+  .personal .support-heading { margin: 14px 0 4px; }
+  .personal .shortcuts .support-link {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+}
+@media (max-width: 930px) {
+  .desktop .top nav { gap: 12px; }
+  .desktop .top nav svg { display: none; }
+  .desktop .top .logo { margin-right: 0; }
+}
+.desktop .top.wrap { flex-wrap: nowrap; }
+.desktop .top nav { width: auto; order: 0; }
+@media (min-width: 761px) {
+  .android .personal.group {
+    display: grid;
+    grid-template-columns: 180px minmax(0,1fr);
+    gap: 10px;
+  }
+}
+
+body > .page-scrollbar {
+  --os-size: 12px;
+  --os-padding-perpendicular: 4px;
+  --os-padding-axis: 6px;
+  --os-handle-bg: rgb(210 224 235 / 28%);
+  --os-handle-bg-hover: rgb(210 224 235 / 48%);
+  --os-handle-bg-active: rgb(61 228 181 / 75%);
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  body > .page-scrollbar {
+    --os-size: 6px;
+    --os-padding-perpendicular: 2px;
+    --os-handle-interactive-area-offset: 0px;
+  }
+}
+
+/* Reset inherited colors so nested scroll areas stay independent. */
+:where(*) {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+[data-scrolling] {
+  scrollbar-color: #54606a transparent;
+}
+html.desktop:has(.player) {
+  overflow: hidden;
+}
+.desktop .player > .wrap {
+  width: auto;
+  max-width: none;
+  margin-inline: 16px;
+}
+.desktop .player {
+  scrollbar-width: none;
+}
+.desktop button {
+  transition: color 80ms, background-color 80ms;
+}
+.desktop button:active, .desktop nav button.on {
+  transition: none;
+}

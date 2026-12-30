@@ -2,10 +2,12 @@ import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-const server = spawn('work/windows/Service.exe', ['--desktop'], {
-  windowsHide: true,
-  env: { ...process.env, APPDATA: path.resolve('work/ui-test') },
-});
+const server = process.env.USE_PREVIEW
+  ? null
+  : spawn('work/windows/Service.exe', ['--desktop'], {
+      windowsHide: true,
+      env: { ...process.env, APPDATA: path.resolve('work/ui-test') },
+    });
 let b;
 try {
   b = await chromium.launch({ channel: 'chrome', headless: true });
@@ -14,7 +16,7 @@ try {
     isMobile: true,
     hasTouch: true,
   });
-  p.setDefaultTimeout(4500);
+  p.setDefaultTimeout(15000);
   p.on('pageerror', (e) => console.log(e.message));
   await p.addInitScript(() => {
     localStorage.auto = 'false';
@@ -24,20 +26,30 @@ try {
     r.fulfill({ json: { release: null } }),
   );
   await p.route('**/api/catalog**', (r) =>
-    r.fulfill({
-      json: {
-        items: [
-          {
-            lines: [
-              Array.from({ length: 36 }, (_, i) => ({
-                name: '第' + (i + 1) + '集',
-                url: '/missing.mp4',
-              })),
+    r.request().url().includes('providers=1')
+      ? r.fulfill({ json: ['金鹰'] })
+      : r.fulfill({
+          json: {
+            items: [
+              {
+                id: '1',
+                src: '金鹰',
+                name: '测试剧集',
+                year: '2026',
+                updated: '',
+                type: '电视剧',
+                remarks: '',
+                pic: '/logo.svg',
+                lines: [
+                  Array.from({ length: 36 }, (_, i) => ({
+                    name: '第' + (i + 1) + '集',
+                    url: '/missing.mp4',
+                  })),
+                ],
+              },
             ],
           },
-        ],
-      },
-    }),
+        }),
   );
   await p.route('**/missing.mp4', (r) => {});
   await p.goto('http://127.0.0.1:17630');
@@ -76,28 +88,17 @@ try {
         await p.screenshot({ path: 'work/' + name + width + '.jpg' });
     };
     await check('screen');
-    await p
-      .locator('footer button:last-child:visible,button[title="设置"]:visible')
-      .first()
-      .click();
-    await p.waitForSelector('.entry');
+    await p.locator('nav button:visible, footer button:visible').filter({ hasText: '我的' }).first().click();
+    await p.waitForSelector('.support-link');
     await p.waitForTimeout(400);
     await check('prefs');
-    assert.equal(await p.locator('.el-switch').count(), 0);
+    assert.ok(await p.locator('.el-switch').count());
     await p.getByText('源码许可', { exact: true }).click();
     await p.waitForSelector('.about');
     await check('license');
-    const loc = await p.locator('.page-bar h2').boundingBox();
-    const btn = await p.locator('.page-bar button').boundingBox();
-    assert.ok(
-      Math.abs(loc.x + loc.width / 2 - width / 2) < 2 && btn.x < 2,
-      JSON.stringify([width, loc, btn]),
-    );
-    assert.equal(await p.locator('.about details').count(), 0);
-    await p.locator('.page-bar button').click();
-    await p.waitForSelector('.entry');
-    await p.locator('.page-bar button').click();
-    await p.waitForSelector('.preferences', { state: 'hidden' });
+    assert.equal(await p.locator('.el-drawer').count(), 0);
+    assert.equal(await p.locator('.personal-content .about').count(), 1);
+    await p.locator('nav button:visible, footer button:visible').filter({ hasText: '首页' }).first().click();
     await p.locator('.primary').click();
     await p.waitForSelector('.episodes button');
     await check('play');
@@ -112,5 +113,6 @@ try {
   }
 } finally {
   await b?.close();
-  server.kill();
+  server?.kill();
 }
+

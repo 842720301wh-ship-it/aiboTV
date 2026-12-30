@@ -1,0 +1,351 @@
+html.dark {
+  font-size: 14px;
+}
+.logo {
+  font-size: 20px;
+}
+.logo img {
+  width: 30px;
+}
+nav {
+  font-size: 14px;
+  gap: clamp(16px, 2vw, 32px);
+}
+.top svg {
+  width: 18px;
+  height: 18px;
+}
+.desktop .top {
+  height: 58px;
+}
+.desktop .top form {
+  height: 32px;
+}
+.desktop .top input,
+.desktop select,
+.desktop .sheet input {
+  font-size: 13px;
+}
+.desktop .group {
+  margin: 20px 0 26px;
+}
+.desktop .group h2,
+.desktop .heading h2 {
+  font-size: 17px;
+  line-height: 1.45;
+}
+.desktop .personal {
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 26px;
+  margin: 24px auto;
+  max-width: 1000px;
+}
+.desktop .personal,
+.desktop .theater {
+  font-size: 13px;
+}
+.desktop .shortcuts button {
+  padding: 12px 14px;
+  border-radius: 9px;
+}
+.desktop .shortcuts svg {
+  width: 17px;
+  height: 17px;
+}
+.desktop .sheet {
+  padding: 8px 16px;
+  margin: 12px 0;
+  border-radius: 10px;
+}
+.desktop .sheet label {
+  min-height: 42px;
+}
+.desktop .sheet summary {
+  padding: 6px 0;
+}
+.desktop .sheet select {
+  padding: 5px 8px;
+}
+.desktop input[type='checkbox'] {
+  width: 32px !important;
+  height: 18px;
+  padding: 2px;
+}
+.desktop input[type='checkbox']:before {
+  width: 14px;
+  height: 14px;
+}
+.desktop input[type='checkbox']:checked:before {
+  transform: translateX(14px);
+}
+.desktop .about h3 {
+  font-size: 15px;
+}
+.desktop .about h3 {
+  margin: 12px 0 4px;
+}
+.desktop .about p,
+.desktop .about h4,
+.desktop .about .note {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 6px 0 10px;
+}
+.desktop .about .note {
+  padding: 12px;
+}
+.desktop .about .note img {
+  width: min(158px, 24vh, 100%) !important;
+}
+.desktop .about .note b {
+  font-size: 22px !important;
+  letter-spacing: 4px !important;
+}
+.desktop .about h4 {
+  padding-top: 12px;
+}
+.desktop .about .cta,
+.desktop .about .link {
+  padding: 9px 6px;
+  margin: 8px 0;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.desktop .hero h1 {
+  font-size: clamp(30px, 3vw, 46px);
+}
+.desktop .hero {
+  height: clamp(252px, min(27vw, 42vh), 440px);
+}
+.desktop .actions button {
+  height: 38px;
+  font-size: 14px;
+}
+.desktop .actions {
+  margin-top: 20px;
+}
+.desktop .card strong {
+  font-size: 15px;
+  margin: 9px 0 4px;
+}
+.desktop .poster span,
+.desktop small {
+  font-size: 12px;
+}
+.desktop .facets {
+  padding: 12px 16px;
+}
+.desktop .rail button {
+  font-size: 13px;
+  padding: 7px 12px;
+}
+@media (min-width: 1400px) {
+  .desktop .grid:not(.compact) {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .android .top {
+    padding: 10px 0;
+  }
+  .android h2 {
+    font-size: 17px;
+  }
+  .android .sheet label {
+    min-height: 48px;
+  }
+  .android .top .logo {
+    font-size: 18px;
+  }
+  .android .hero h1 {
+    font-size: 28px;
+  }
+  .android .sheet {
+    margin: 12px 0;
+  }
+  .android .top button,
+  .android .bottom-nav button {
+    min-height: 40px;
+  }
+  .android .rail button {
+    min-height: 38px;
+  }
+  .android .theater aside {
+    font-size: 13px;
+  }
+}
+
+.related {
+  grid-column: 1/-1;
+}
+.related h2 {
+  margin: 0 0 14px;
+}
+.player .related .grid {
+  margin-bottom: 24px;
+}
+.android .about p {
+  font-size: 13px;
+}
+.desktop .sheet summary {
+  font-size: 13px;
+}
+
+.pull {
+  display: grid;
+  place-items: center;
+  color: var(--green);
+  font-size: 12px;
+}
+html.android {
+  overscroll-behavior-y: contain;
+}
+.heading small {
+  flex: 1;
+  width: auto;
+}
+.heading select {
+  flex: none;
+  min-width: 84px;
+  padding: 6px 9px;
+  font-size: 13px;
+}
+.group .facets {
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  border-radius: 10px;
+}
+.desktop .grid:not(.compact) {
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 18px 14px;
+}
+.desktop .card strong {
+  font-size: 14px;
+}
+.desktop .top nav {
+  font-size: 13px;
+}
+.desktop .top .logo {
+  font-size: 18px;
+}
+.desktop .top {
+  height: 54px;
+}
+.desktop .top .logo img {
+  width: 27px;
+}
+.desktop .group .heading {
+  margin-bottom: 12px;
+}
+.desktop .group h2 {
+  font-size: 16px;
+}
+.desktop .related .grid {
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+@media (max-width: 600px) {
+  .group .facets {
+    padding: 5px 8px;
+  }
+  .heading small {
+    font-size: 11px;
+  }
+  .android .card strong {
+    font-size: 13px;
+  }
+}
+
+.handoff {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 70;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1b232b;
+  padding: 15px 19px;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px #0007;
+  max-width: 94vw;
+}
+.handoff span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.handoff button {
+  flex: none;
+}
+
+html.dark {
+  --el-color-primary: #42e6b1;
+  --el-fill-color-blank: #1b2027;
+  --el-border-radius-base: 8px;
+  --el-border-color: #333a42;
+  --el-font-size-base: 13px;
+}
+.top form .el-input {
+  min-width: 0;
+}
+.top form .el-input__wrapper {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.heading .el-select.provider {
+  width: 142px;
+  max-width: 43%;
+}
+.heading .el-select.sorter {
+  margin-right: auto;
+  width: 112px;
+}
+.el-select .el-select__wrapper {
+  font-size: 13px;
+  min-height: 32px;
+}
+.sheet .el-select,
+.sheet .el-input-number {
+  width: 130px;
+}
+.sheet .el-switch__input,
+.sheet .el-input__inner {
+  appearance: auto !important;
+  width: 100% !important;
+}
+.sheet .el-switch__input {
+  opacity: 0;
+}
+.sheet .el-switch__input:before {
+  display: none;
+}
+.theater aside .heading .el-select {
+  flex: 1;
+  min-width: 82px;
+}
+.theater aside label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.android .el-select .el-select__wrapper {
+  min-height: 36px;
+}
+.el-select-dropdown__item {
+  font-size: 13px;
+}
+.el-select .el-select__selection {
+  min-width: 0;
+}
+.el-switch.is-checked .el-switch__core {
+  background: #20bf91;
+  border-color: #20bf91;
+}
+.el-input__wrapper svg,
+.el-select__wrapper svg {
+  width: 14px;
+  height: 14px;
+}

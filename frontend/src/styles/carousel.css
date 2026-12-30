@@ -105,6 +105,4 @@ p {
   width: 22px;
   background: var(--green);
 }
-.back[src*='0816692'] {
-  transform: scaleX(-1);
-}
+

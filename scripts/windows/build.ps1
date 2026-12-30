@@ -13,4 +13,6 @@ if (!(Test-Path work/webview2/WebView2Loader.dll)) {
 }
 Copy-Item work/webview2/*.dll work/windows -Force
 & "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /win32icon:frontend/public/favicon.ico /out:work/windows/Kanjuba.exe /reference:work/windows/Microsoft.Web.WebView2.Core.dll /reference:work/windows/Microsoft.Web.WebView2.WinForms.dll scripts\windows\Desktop.cs
+if ($LASTEXITCODE -ne 0) { throw "Build failed (exit code $LASTEXITCODE)" }
 & $compiler /V2 /INPUTCHARSET UTF8 "/DVERSION=$version" scripts\windows\setup.nsi
+if ($LASTEXITCODE -ne 0) { throw "Build failed (exit code $LASTEXITCODE)" }

@@ -1,0 +1,37 @@
+name = "kanjuba-tg-check-7c381b"
+main = "index.ts"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+[observability]
+enabled = false
+[[durable_objects.bindings]]
+name = "STREAMER"
+class_name = "Probe"
+[[durable_objects.bindings]]
+name = "GUARD"
+class_name = "GuardDO"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Probe","GuardDO"]
+
+[[ratelimits]]
+name = "LIST_LIMIT"
+namespace_id = "71382501"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "COVER_LIMIT"
+namespace_id = "71382502"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "PLAY_LIMIT"
+namespace_id = "71382503"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "VIDEO_LIMIT"
+namespace_id = "71382504"
+simple = { limit = 60, period = 60 }

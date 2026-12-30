@@ -1,7 +1,5 @@
-.el-drawer__body {
-  padding-top: 4px !important;
-}
-.el-drawer .about p {
+.personal .about { max-width: 620px; min-width: 0; }
+.personal .about p {
   margin: 8px 0 16px;
   color: #acb8bd;
   line-height: 1.7;

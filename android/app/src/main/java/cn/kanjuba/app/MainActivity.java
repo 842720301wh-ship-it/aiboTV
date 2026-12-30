@@ -27,10 +27,12 @@ public class MainActivity extends Activity {
             camera=null;
         }
     }
+    private final CastBridge cast = new CastBridge();
     private WebView browser;
     private FrameLayout root;
     private View full;
     private WebChromeClient.CustomViewCallback callback;
+    private int orientationBeforeVideo;
     private int retries;
     private static final String HOME="http://127.0.0.1:17628/";
 
@@ -48,6 +50,7 @@ public class MainActivity extends Activity {
             v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());
             return i.consumeSystemWindowInsets();
         });
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         browser=new WebView(this);
         root.addView(browser);
         setContentView(root);
@@ -60,6 +63,9 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         browser.setWebViewClient(new WebViewClient(){
+            public void onPageFinished(WebView w,String url){
+                if(url.startsWith(HOME))cast.attach(w,HOME);
+            }
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 Uri uri=r.getUrl();
                 if(!r.isForMainFrame())return true;
@@ -86,6 +92,7 @@ public class MainActivity extends Activity {
             }
         });
         browser.setWebChromeClient(new WebChromeClient(){
+            @Override public android.graphics.Bitmap getDefaultVideoPoster(){return android.graphics.Bitmap.createBitmap(1,1,android.graphics.Bitmap.Config.ARGB_8888);}
             public void onPermissionRequestCanceled(PermissionRequest r){if(camera==r)camera=null;}
             public void onPermissionRequest(PermissionRequest r){
                 if(!HOME.equals(r.getOrigin().toString())||camera!=null||
@@ -102,10 +109,13 @@ public class MainActivity extends Activity {
                 }
             }
             public void onShowCustomView(View view,CustomViewCallback cb){
+                if(full!=null){cb.onCustomViewHidden();return;}
+                orientationBeforeVideo=getRequestedOrientation();
                 full=view;
                 callback=cb;
                 root.addView(view,-1,-1);
                 view.setSystemUiVisibility(5894);
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
             }
             public void onHideCustomView(){exitVideo();}
         });
@@ -168,7 +178,10 @@ public class MainActivity extends Activity {
         root.removeView(full);
         full=null;
         root.setSystemUiVisibility(0);
-        callback.onCustomViewHidden();
+        setRequestedOrientation(orientationBeforeVideo);
+        WebChromeClient.CustomViewCallback previous=callback;
+        callback=null;
+        previous.onCustomViewHidden();
     }
     public void onBackPressed(){
         if(full!=null)exitVideo();
@@ -181,5 +194,8 @@ public class MainActivity extends Activity {
         super.onPause();
     }
     protected void onResume(){super.onResume();browser.onResume();}
-    protected void onDestroy(){root.removeAllViews();browser.destroy();super.onDestroy();}
+    protected void onDestroy(){cast.close();root.removeAllViews();browser.destroy();super.onDestroy();}
 }
+
+
+

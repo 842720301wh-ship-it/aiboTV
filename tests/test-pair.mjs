@@ -22,8 +22,8 @@ try {
     await p.waitForSelector('.hero');
   }
   await pc.click('.secondary');
-  await pc.click('[title="设置"]');
-  await mobile.click('footer button:last-child');
+  await pc.locator('nav button:visible, footer button:visible').filter({ hasText: '我的' }).first().click();
+  await mobile.locator('nav button:visible, footer button:visible').filter({ hasText: '我的' }).first().click();
   await mobile.waitForTimeout(600);
   await mobile.screenshot({ path: 'work/newsettings.jpg' });
   for (const [name, id] of [
@@ -55,8 +55,8 @@ try {
         '345353411',
       );
     }
-    await mobile.locator('.el-drawer__header button').first().click();
-    await mobile.waitForSelector('.entry');
+    await mobile.locator('.detail-title button').first().click();
+    await mobile.waitForSelector('.support-link');
   }
   for (const p of [pc, mobile])
     await p.getByText('设备配对', { exact: true }).click();
@@ -82,10 +82,7 @@ try {
   );
   console.log('paired, favorite synced');
   await mobile.screenshot({ path: 'work/paired.jpg' });
-  await mobile.locator('.page-bar button').click();
-  await mobile.waitForSelector('.entry');
-  await mobile.locator('.page-bar button').click();
-  await mobile.waitForSelector('.el-drawer', { state: 'hidden' });
+  await mobile.locator('nav button:visible, footer button:visible').filter({ hasText: '首页' }).first().click();
   await mobile.click('.secondary');
   await pc.waitForFunction(
     () => JSON.parse(localStorage.saved || '[]').length === 0,
@@ -109,3 +106,4 @@ try {
   await b?.close();
   server.kill();
 }
+

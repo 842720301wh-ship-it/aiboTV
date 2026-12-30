@@ -18,3 +18,6 @@ local.properties
 *.exe
 *.idsig
 .DS_Store
+.wrangler/
+.dev.vars*
+channel-worker/.env*
