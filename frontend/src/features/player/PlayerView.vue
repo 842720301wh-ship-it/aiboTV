@@ -346,7 +346,7 @@ function changeLine(l) {
           <div v-if="!casting && !flight && !item.localKey" class="heading">
             <span>换源</span
             ><el-select
-              filterable
+              :filterable="!mobile"
               aria-label="切换片源"
               :model-value="src"
               @visible-change="discover"

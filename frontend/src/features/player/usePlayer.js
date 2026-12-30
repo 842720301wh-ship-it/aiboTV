@@ -95,7 +95,11 @@ export function usePlayer(item, close) {
     enabled().sort((a, b) => Number(!!ids.value[b]) - Number(!!ids.value[a])),
   );
   const verified = ref(new Set());
-  const choices = computed(() => candidates.value.filter(s => verified.value.has(s)));
+  // Append newly discovered sources without moving options under a user's finger.
+  const choices = computed(() => {
+    const available = new Set(candidates.value);
+    return [...verified.value].filter(s => available.has(s));
+  });
   const checking = ref(false);
   const discovery = new AbortController();
   async function resolveSource(s, signal) {
